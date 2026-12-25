@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيستم إدارة مكتب ميديا دوز</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --ink:#1b2333; --muted:#5d6878; --line:#e3e7ef;
+  --brand:#0f6cbd; --brand-soft:#e6f0fa; --ok:#1a7f4b; --ok-soft:#e5f5ec;
+  --warn:#b25e00; --warn-soft:#fff2e0; --bad:#c0362c; --bad-soft:#fdeceb;
+  --purple:#6b3fb3; --purple-soft:#f0e9fb; --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Tajawal",system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:16px}
+a{color:var(--brand)}
+header.hero{background:linear-gradient(135deg,#0b3d6e,#0f6cbd);color:#fff;padding:40px 20px 28px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.hero h1{margin:0 0 6px;font-size:2rem;font-weight:800}
+.hero p{margin:0;opacity:.9}
+.hero .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hero .pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:99px;font-size:.88rem}
+nav.toc{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px;font-size:.92rem;font-weight:500}
+nav.toc a:hover{background:var(--brand-soft);color:var(--brand)}
+main{padding:24px 0 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px 26px;margin:0 0 22px}
+section>h2{margin:0 0 4px;font-size:1.45rem;display:flex;align-items:center;gap:10px}
+section>h2 .n{background:var(--brand);color:#fff;width:32px;height:32px;border-radius:9px;display:inline-grid;place-items:center;font-size:1rem}
+.sub{color:var(--muted);margin:0 0 16px}
+h3{font-size:1.1rem;margin:20px 0 8px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fcfdff}
+.box h4{margin:0 0 6px;font-size:1rem}
+.note{border-right:4px solid var(--brand);background:var(--brand-soft);padding:10px 14px;border-radius:8px;margin:12px 0}
+.note.warn{border-color:var(--warn);background:var(--warn-soft)}
+.note.bad{border-color:var(--bad);background:var(--bad-soft)}
+.note.ok{border-color:var(--ok);background:var(--ok-soft)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:right;vertical-align:top}
+th{background:#f1f4f9;font-weight:700}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.badge{display:inline-block;font-size:.78rem;padding:1px 9px;border-radius:99px;font-weight:700;white-space:nowrap}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-bad{background:var(--bad-soft);color:var(--bad)}
+.b-info{background:var(--brand-soft);color:var(--brand)}
+.b-pur{background:var(--purple-soft);color:var(--purple)}
+code,pre{font-family:Consolas,"Courier New",monospace;direction:rtl}
+pre{background:#0f1a2b;color:#e6edf7;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:.9rem;line-height:1.8;margin:0;font-family:"Tajawal",system-ui,sans-serif}
+.copywrap{position:relative}
+.copy{position:absolute;top:10px;left:10px;background:#2a3b57;color:#fff;border:0;border-radius:8px;padding:4px 12px;cursor:pointer;font-family:inherit;font-size:.85rem}
+.copy:hover{background:#3b5280}
+ol,ul{padding-right:22px;margin:6px 0}
+li{margin:3px 0}
+/* questions */
+.q-card{border:2px solid var(--brand);border-radius:14px;padding:18px 20px;background:#fbfdff}
+.q-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.9rem}
+.q-bar{height:6px;background:var(--line);border-radius:9px;margin:8px 0 14px;overflow:hidden}
+.q-bar i{display:block;height:100%;background:var(--brand);width:0;transition:width .25s}
+.q-text{font-size:1.15rem;font-weight:700;margin:0 0 4px}
+.q-why{color:var(--muted);font-size:.92rem;margin:0 0 10px}
+.q-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.q-opts button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 14px;cursor:pointer;font-family:inherit;font-size:.92rem}
+.q-opts button:hover{border-color:var(--brand);color:var(--brand)}
+textarea,input[type=number]{width:100%;font-family:inherit;font-size:1rem;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+textarea{min-height:80px;resize:vertical}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:10px;padding:9px 18px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.95rem}
+.btn.p{background:var(--brand);color:#fff}
+.btn.s{background:#eef2f8;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+/* board */
+.board{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
+.list{min-width:200px;flex:1;background:#eef1f6;border-radius:12px;padding:10px}
+.list h4{margin:0 0 8px;font-size:.95rem;display:flex;justify-content:space-between;align-items:center}
+.list h4 small{color:var(--muted);font-weight:500}
+.tcard{background:#fff;border-radius:9px;padding:8px 10px;margin-bottom:8px;box-shadow:0 1px 0 rgba(9,30,66,.15);font-size:.88rem;line-height:1.55}
+.tcard .lbls{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px}
+.lbl{height:auto;font-size:.72rem;padding:0 7px;border-radius:5px;color:#fff;font-weight:700}
+.l-green{background:#1f845a}.l-yellow{background:#b38600}.l-orange{background:#c25100}.l-red{background:#c9372c}.l-purple{background:#6e5dc6}.l-blue{background:#0c66e4}.l-sky{background:#227d9b}
+.tcard .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;margin-top:4px}
+.tcard .late{color:var(--bad);font-weight:700}
+.list .rule{font-size:.76rem;color:var(--muted);border-top:1px dashed #c9d1de;padding-top:6px;margin-top:4px}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.flow span{background:var(--brand-soft);color:var(--brand);padding:5px 12px;border-radius:9px;font-weight:700;font-size:.9rem}
+.flow b{color:var(--muted)}
+.phase{display:grid;grid-template-columns:110px 1fr;gap:14px;border-top:1px solid var(--line);padding:14px 0}
+.phase:first-of-type{border-top:0}
+.phase .tag{font-weight:800;color:var(--brand)}
+.phase .tag small{display:block;color:var(--muted);font-weight:500}
+.check li{list-style:none;position:relative;padding-right:4px}
+.check li::before{content:"☐";position:absolute;right:-22px;color:var(--brand)}
+.calc label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+.calc .out{font-size:1.4rem;font-weight:800;color:var(--brand)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 0 40px}
+/* one page team sheet */
+#team .sheet{border:2px dashed var(--line);border-radius:12px;padding:20px}
+@media print{
+  body{background:#fff;font-size:13px}
+  header.hero,nav.toc,.btns,.copy,footer,.noprint{display:none!important}
+  section{border:0;padding:0;margin:0 0 18px;page-break-inside:avoid}
+  body.print-only section{display:none}
+  body.print-only section.printme{display:block}
+  pre{background:#f4f6fa;color:#000;border:1px solid #ccc}
+}
+@media (max-width:640px){
+  .hero h1{font-size:1.5rem}
+  section{padding:18px 16px}
+  .phase{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>سيستم إدارة مكتب ميديا دوز</h1>
+    <p>تاسكات واضحة، ومتابعة يومية، وتقرير يوصل لصاحب الشغل من غير ما يدخل على أي حاجة. المرحلة الأولى من غير برمجة ومجانية.</p>
+    <div class="pills">
+      <span class="pill">Trello (مجاني)</span>
+      <span class="pill">أتمتة Butler جوه Trello</span>
+      <span class="pill">تنبيهات Telegram عن طريق Zapier (مجاني)</span>
+      <span class="pill">تقرير يومي من Claude</span>
+      <span class="pill">آخر تحديث للأسعار: 25 ديسمبر 2026</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#questions">1. الأسئلة الناقصة</a>
+    <a href="#tools">2. الأدوات والأسعار</a>
+    <a href="#plan">3. الخطة على مراحل</a>
+    <a href="#board">4. شكل البورد</a>
+    <a href="#card">5. قالب التاسك</a>
+    <a href="#automation">6. الأتمتة والتنبيهات</a>
+    <a href="#report">7. التقرير اليومي</a>
+    <a href="#ops">8. دليل مسؤول التشغيل</a>
+    <a href="#team">9. تعليمات التيم</a>
+    <a href="#compare">10. المقارنة</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1. QUESTIONS -->
+<section id="questions">
+  <h2><span class="n">1</span>أسئلة لازم نجاوب عليها قبل التجربة</h2>
+  <p class="sub">سؤال سؤال. إجاباتك بتتحفظ على الجهاز ده، وفي الآخر تقدر تنسخها كلها وتبعتها لي أو لعادل. الخطة تحت مبنية على افتراضات معقولة، والأسئلة دي بتأكدها أو بتعدّلها.</p>
+
+  <div class="q-card" id="qCard">
+    <div class="q-top"><span id="qCount"></span><span id="qSaved"></span></div>
+    <div class="q-bar"><i id="qBar"></i></div>
+    <p class="q-text" id="qText"></p>
+    <p class="q-why" id="qWhy"></p>
+    <div class="q-opts" id="qOpts"></div>
+    <textarea id="qAns" placeholder="اكتب إجابتك هنا…"></textarea>
+    <div class="btns">
+      <button class="btn s" id="qPrev">السابق</button>
+      <button class="btn p" id="qNext">التالي</button>
+      <button class="btn s" id="qCopy">انسخ كل الإجابات</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. TOOLS -->
+<section id="tools">
+  <h2><span class="n">2</span>الأدوات: إمكانياتها وسعرها الحالي</h2>
+  <p class="sub">الأسعار اللي عليها <span class="badge b-ok">اتأكدت</span> اتراجعت من صفحة الأسعار الرسمية يوم 25 ديسمبر 2026. اللي عليها <span class="badge b-warn">مش متأكد</span> لازم تتراجع قبل ما نعتمد عليها.</p>
+
+  <div class="tbl">
+  <table>
+    <thead><tr><th>الأداة</th><th>هنستخدمها في إيه</th><th>المجاني بيدي إيه</th><th>المدفوع</th><th>الحالة</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Trello</b></td>
+        <td>البورد، والتاسكات، والمسؤول، والديدلاين، ولينكات الملفات، وتنبيهات الموبايل</td>
+        <td>لحد <b>10 أشخاص</b> في الـ Workspace، و10 بوردات، وكروت بلا حدود، وPower-Ups بلا حدود، وملفات لحد 10MB للملف، و<b>250 تشغيل أتمتة في الشهر</b>، ومسؤول وديدلاين، وتطبيق موبايل، وإضافة كروت بالإيميل</td>
+        <td>Standard: ‏5$ للفرد في الشهر لو سنوي (6$ لو شهري)، وفيه 1,000 تشغيل أتمتة وCustom Fields<br>Premium: ‏10$ لو سنوي (12.5$ لو شهري)، وأتمتة بلا حدود وCalendar وDashboard</td>
+        <td><span class="badge b-ok">اتأكدت</span></td>
+      </tr>
+      <tr>
+        <td><b>Butler</b> (أتمتة Trello)</td>
+        <td>ينقل الكارت للمرحلة اللي بعدها، ويغير المسؤول، ويحط ديدلاين، ويكتب تعليق فيه منشن</td>
+        <td>جوه حدود Trello: ‏250 تشغيل في الشهر على الخطة المجانية</td>
+        <td>مع Standard أو Premium</td>
+        <td><span class="badge b-ok">اتأكدت</span></td>
+      </tr>
+      <tr>
+        <td><b>Zapier</b></td>
+        <td>يبعت رسالة على جروب Telegram لما كارت يدخل مرحلة مهمة</td>
+        <td><b>100 مهمة في الشهر</b>، وZaps من خطوتين بس (تريجر وأكشن)، والتحديث كل 15 دقيقة</td>
+        <td>Professional من 19.99$ في الشهر لو سنوي (750 مهمة)</td>
+        <td><span class="badge b-ok">اتأكدت</span></td>
+      </tr>
+      <tr>
+        <td><b>Make</b> (بديل Zapier)</td>
+        <td>نفس فكرة Zapier، بس بيدي عمليات أكتر مجاناً</td>
+        <td>على حد علمي حوالي 1,000 عملية في الشهر، وسيناريوهين شغالين، والتحديث كل 15 دقيقة</td>
+        <td>Core: حوالي 9–11$ في الشهر</td>
+        <td><span class="badge b-warn">مش متأكد</span> صفحة الأسعار ما فتحتش معايا، فراجعها</td>
+      </tr>
+      <tr>
+        <td><b>Telegram</b></td>
+        <td>جروب "تنبيهات ميديا دوز" وبوت بيبعت فيه</td>
+        <td>مجاني بالكامل، والبوت بيتعمل من @BotFather</td>
+        <td>—</td>
+        <td><span class="badge b-ok">معروف</span></td>
+      </tr>
+      <tr>
+        <td><b>iMessage</b></td>
+        <td>تنبيهات بديلة</td>
+        <td colspan="2">مفيش طريقة رسمية تبعت iMessage أوتوماتيك من Trello أو Zapier. الطريقة الوحيدة Shortcuts على Mac شغال طول الوقت، وده معقد وبيعتمد على جهاز واحد</td>
+        <td><span class="badge b-bad">مش مناسب</span> نستخدم Telegram</td>
+      </tr>
+      <tr>
+        <td><b>Claude</b></td>
+        <td>يقرا البورد ويكتب التقرير اليومي، ويحول رسالة أو فويس لتاسك بالقالب</td>
+        <td>الخطة المجانية فيها حد للاستخدام. قراءة البورد بتحتاج Claude in Chrome أو لصق محتوى البورد</td>
+        <td>Pro حوالي 20$ في الشهر (لو عندك اشتراك مش هيكلف حاجة زيادة)</td>
+        <td><span class="badge b-warn">راجع</span> حسب اشتراكك الحالي</td>
+      </tr>
+      <tr>
+        <td><b>Instinct</b></td>
+        <td>ذكرته كأداة متابعة</td>
+        <td colspan="2">مش عارف بالظبط تقصد أنهي أداة باسم Instinct، فمش هقدر أأكد إمكانياتها ولا سعرها. موجودة في الأسئلة</td>
+        <td><span class="badge b-warn">مش متأكد</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>حاجات مهمة طلعت من المراجعة</h3>
+  <div class="grid g2">
+    <div class="note warn"><b>حد الـ 10 أشخاص:</b> الخطة المجانية بتسمح بـ 10 بس في الـ Workspace. عشان كده <b>الدكاترة مش هيدخلوا Trello</b>. التواصل معاهم يفضل على الواتساب زي ما هو، والمسؤول هو اللي يحرك الكارت.</div>
+    <div class="note warn"><b>حد الـ 250 تشغيل أتمتة:</b> كل كارت سكريبت بياخد حوالي 7 تشغيلات لحد ما يتنشر، يعني حوالي <b>35 سكريبت في الشهر</b> كحد أقصى. لو الشغل أكتر من كده، أرخص حل هو Standard.</div>
+    <div class="note"><b>Custom Fields مش في المجاني:</b> فالدكتور والمسار هيبقوا Labels، ولينك الملفات هيبقى في وصف الكارت بقالب ثابت. ده كفاية جداً للتجربة.</div>
+    <div class="note ok"><b>التنبيه الأساسي مجاني ومن غير أي ربط:</b> أول ما الأتمتة تحط حد مسؤول على الكارت، Trello بيبعتله إشعار على الموبايل. Telegram بيبقى للمراحل المهمة بس.</div>
+  </div>
+</section>
+
+<!-- 3. PLAN -->
+<section id="plan">
+  <h2><span class="n">3</span>الخطة على مراحل</h2>
+  <p class="sub">نبدأ صغير: أسبوع تجربة على مسار السكريبتات بس، وبعدين نوسّع على حسب اللي يظهر.</p>
+
+  <div class="phase">
+    <div class="tag">مرحلة 0<small>يوم واحد، حوالي 3 ساعات</small></div>
+    <div>
+      <b>التجهيز (عادل أو مسؤول التشغيل، وأنا معاه)</b>
+      <ul class="check">
+        <li>عمل Workspace "ميديا دوز" وبورد "سكريبتات"، فيه القوايم السبعة بالترتيب (القسم 4)</li>
+        <li>عمل الـ Labels: اسم كل دكتور، ونوع المحتوى، وعلامة "ناقص حاجة"</li>
+        <li>عمل كارت قالب (Template card) بالوصف والـ Checklist (القسم 5)</li>
+        <li>دعوة التيم: عادل، وحارس، والتصميم، والفيديو، ومسؤول التشغيل، وصاحب الشغل (ممكن يتابع بس)</li>
+        <li>إضافة قواعد Butler السبعة (القسم 6) وتجربتها على كارت تجريبي</li>
+        <li>عمل جروب Telegram وبوت، وربطهم بـ Zapier (Zap واحد)</li>
+        <li>نقل كل السكريبتات اللي شغالة دلوقتي على البورد، كل واحد في مرحلته</li>
+        <li>طباعة صفحة تعليمات التيم (القسم 9) وشرحها في 15 دقيقة</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="tag">مرحلة 1<small>أسبوع تجربة</small></div>
+    <div>
+      <b>مسار السكريبتات بس</b>
+      <ul>
+        <li>كل الشغل الجديد في السكريبتات بيدخل من البورد. أي حاجة مش على البورد كأنها مش موجودة</li>
+        <li>مسؤول التشغيل بيعمل الروتين اليومي (القسم 8): 15 دقيقة الصبح و10 دقايق آخر اليوم</li>
+        <li>التقرير اليومي بيوصل لصاحب الشغل وعادل كل يوم الساعة 9 مساءً</li>
+        <li><b>هنقيس:</b> كام تاسك خلص، وكام اتأخر، ومتوسط الانتظار عند الدكتور، وكام مرة حد ما حدّثش الكارت، والوقت اللي صاحب الشغل صرفه في المتابعة</li>
+      </ul>
+      <div class="note ok"><b>التجربة نجحت لو:</b> مفيش تاسك اتنسى، وصاحب الشغل مسألش "الحاجة الفلانية وصلت لفين؟" ولا مرة، والتيم بيحدث الكروت من غير ما حد يفكره.</div>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="tag">مرحلة 2<small>الأسبوع 2–3</small></div>
+    <div>
+      <b>التوسع</b>
+      <ul>
+        <li>إضافة مسار البودكاست (Grow Up) على نفس البورد بـ Label "بودكاست" وChecklist خاص بيه: إرسال السكريبتات للدكاترة، واختيار الدكتور، والتقطيع حسب المختار، والمراجعة، والنشر</li>
+        <li>إضافة تاسكات إدارة الصفحات ومتابعة التيم بتاعة عادل</li>
+        <li>تفعيل إضافة التاسكات بالإيميل أو الفويس لصاحب الشغل (القسم 6)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="tag">مرحلة 3<small>بعد شهر</small></div>
+    <div>
+      <b>القرار</b>
+      <ul>
+        <li>لو الأتمتة وصلت لحد الـ 250، ننتقل لـ Standard (حوالي 5$ للفرد)</li>
+        <li>لو التقرير اليدوي بقى تقيل، نخليه أوتوماتيك بمهمة مجدولة في Claude أو بـ Make، ودي أول حاجة فيها برمجة خفيفة</li>
+        <li>نراجع المقارنة (القسم 10) بالأرقام الحقيقية</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4. BOARD -->
+<section id="board">
+  <h2><span class="n">4</span>شكل البورد</h2>
+  <p class="sub">بورد اسمه <b>"سكريبتات – ميديا دوز"</b>. الكارت الواحد بيمثل قطعة محتوى واحدة (سكريبت لدكتور)، وبيمشي من الشمال لليمين، وفي كل مرحلة ليه <b>مسؤول واحد بس</b>.</p>
+
+  <div class="flow">
+    <span>عادل يكتب</span><b>←</b><span>يبعت للدكتور</span><b>←</b><span>حارس ينفذ</span><b>←</b><span>الدكتور يوافق</span><b>←</b><span>تصميم وفيديو فوراً</span><b>←</b><span>نشر</span>
+  </div>
+
+  <div class="board">
+    <div class="list"><h4>🆕 جديد <small>2</small></h4>
+      <div class="tcard"><div class="lbls"><span class="lbl l-purple">د. أريج</span><span class="lbl l-sky">ريلز</span></div>سكريبت: أخطاء شائعة في العناية بالبشرة<div class="meta"><span>👤 عادل</span><span>📅 28 ديسمبر</span></div></div>
+      <div class="tcard"><div class="lbls"><span class="lbl l-blue">د. سامي</span><span class="lbl l-red">ناقص حاجة</span></div>سكريبت: فيتامين د<div class="meta"><span>👤 —</span><span>📅 —</span></div></div>
+      <div class="rule">كل كارت لازم يبقى عليه مسؤول وديدلاين قبل ما يتنقل</div>
+    </div>
+    <div class="list"><h4>⚙️ شغال <small>2</small></h4>
+      <div class="tcard"><div class="lbls"><span class="lbl l-purple">د. أريج</span><span class="lbl l-sky">ريلز</span></div>سكريبت: روتين الصبح<br><small>المرحلة: تنفيذ</small><div class="meta"><span>👤 حارس</span><span class="late">📅 متأخر يوم</span></div></div>
+      <div class="tcard"><div class="lbls"><span class="lbl l-green">د. منى</span><span class="lbl l-yellow">بوست</span></div>سكريبت: النوم والهرمونات<br><small>المرحلة: تصميم</small><div class="meta"><span>👤 المصمم</span><span>📅 النهارده</span></div></div>
+      <div class="rule">الأتمتة بتغير المسؤول حسب البند اللي اتعلّم عليه في الـ Checklist</div>
+    </div>
+    <div class="list"><h4>🔍 مراجعة <small>1</small></h4>
+      <div class="tcard"><div class="lbls"><span class="lbl l-blue">د. سامي</span></div>سكريبت: صحة القلب<div class="meta"><span>👤 عادل</span><span>📅 بكرة</span></div></div>
+      <div class="rule">عادل بيراجع التنفيذ قبل ما يروح للدكتور</div>
+    </div>
+    <div class="list"><h4>⏳ مستني موافقة الدكتور <small>2</small></h4>
+      <div class="tcard"><div class="lbls"><span class="lbl l-purple">د. أريج</span></div>سكريبت: واقي الشمس<br><small>اتبعت من 3 أيام</small><div class="meta"><span>👤 عادل</span><span class="late">📅 متابعة</span></div></div>
+      <div class="tcard"><div class="lbls"><span class="lbl l-green">د. منى</span></div>سكريبت: سكر الدم<div class="meta"><span>👤 عادل</span><span>📅 بكرة</span></div></div>
+      <div class="rule">ديدلاين أوتوماتيك بعد يومين، ولو عدّى عادل يفكّر الدكتور</div>
+    </div>
+    <div class="list"><h4>✏️ تعديلات <small>1</small></h4>
+      <div class="tcard"><div class="lbls"><span class="lbl l-blue">د. سامي</span><span class="lbl l-orange">تعديل</span></div>سكريبت: الصداع النصفي<br><small>التعديل: تغيير الافتتاحية</small><div class="meta"><span>👤 حارس</span><span>📅 بكرة</span></div></div>
+      <div class="rule">لازم تعليق فيه التعديل المطلوب بالظبط</div>
+    </div>
+    <div class="list"><h4>✅ جاهز للنشر <small>1</small></h4>
+      <div class="tcard"><div class="lbls"><span class="lbl l-purple">د. أريج</span></div>سكريبت: الترطيب في الشتا<div class="meta"><span>👤 عادل</span><span>📅 الخميس 7م</span></div></div>
+      <div class="rule">الديدلاين هنا هو ميعاد النشر</div>
+    </div>
+    <div class="list"><h4>📢 اتنشر <small>…</small></h4>
+      <div class="tcard"><div class="lbls"><span class="lbl l-green">د. منى</span></div>سكريبت: التغذية في رمضان<br><small>🔗 لينك البوست</small><div class="meta"><span>👤 عادل</span><span>✔️</span></div></div>
+      <div class="rule">بتتأرشف كل أسبوع بعد التقرير الأسبوعي</div>
+    </div>
+  </div>
+
+  <h3>الـ Labels</h3>
+  <div class="grid g3">
+    <div class="box"><h4>الدكتور</h4>لون لكل دكتور (د. أريج، وهكذا). ده بيسهّل الفلترة: "كل حاجة د. أريج".</div>
+    <div class="box"><h4>نوع المحتوى</h4>ريلز، بوست، كاروسيل، بودكاست (في مرحلة 2).</div>
+    <div class="box"><h4>حالات تنبيه</h4><span class="lbl l-red">ناقص حاجة</span> مستني معلومة أو ملف، و<span class="lbl l-orange">تعديل</span> رجع من الدكتور، و<span class="lbl l-yellow">عاجل</span>.</div>
+  </div>
+</section>
+
+<!-- 5. CARD TEMPLATE -->
+<section id="card">
+  <h2><span class="n">5</span>قالب التاسك</h2>
+  <p class="sub">ده الكارت القالب اللي بنعمل منه كل تاسك (في Trello: كارت ← ⋯ ← Make template). أي كارت ناقص مسؤول أو ديدلاين أو لينك ملفات، مسؤول التشغيل بيرجّعه.</p>
+
+  <div class="grid g2">
+    <div>
+      <h3>العنوان</h3>
+      <div class="copywrap"><button class="copy">نسخ</button><pre>[د. الاسم] – [موضوع السكريبت] – [ريلز/بوست]</pre></div>
+      <h3>الوصف</h3>
+      <div class="copywrap"><button class="copy">نسخ</button><pre>📁 الملفات: [لينك فولدر Google Drive]
+📝 السكريبت: [لينك الدوك]
+👨‍⚕️ الدكتور: د. ...
+🎯 الهدف من المحتوى: ...
+📅 ميعاد النشر المطلوب: ...
+🔗 لينك البوست بعد النشر: ...
+
+ملاحظات الدكتور:
+- ...</pre></div>
+    </div>
+    <div>
+      <h3>الحقول الأساسية</h3>
+      <div class="tbl"><table>
+        <tr><th>المسؤول (Member)</th><td>شخص واحد بس، اللي في إيده الكارت دلوقتي</td></tr>
+        <tr><th>الديدلاين (Due date)</th><td>ميعاد خلوص <b>المرحلة الحالية</b>، مش ميعاد النشر</td></tr>
+        <tr><th>Labels</th><td>الدكتور ونوع المحتوى</td></tr>
+        <tr><th>لينك الملفات</th><td>أول سطر في الوصف، أو مرفق كلينك</td></tr>
+      </table></div>
+      <h3>الـ Checklist: "مسار السكريبت"</h3>
+      <div class="copywrap"><button class="copy">نسخ</button><pre>1. السكريبت اتكتب
+2. الدكتور وافق على السكريبت
+3. التنفيذ خلص
+4. المراجعة تمام
+5. الدكتور وافق على التنفيذ
+6. التصميم والفيديو خلصوا
+7. اتنشر</pre></div>
+      <p class="note">الأسماء دي لازم تبقى <b>بالظبط كده</b>، لأن قواعد الأتمتة بتشتغل على اسم البند.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. AUTOMATION -->
+<section id="automation">
+  <h2><span class="n">6</span>الأتمتة والتنبيهات</h2>
+  <p class="sub">الفكرة إن الشخص بيعمل حاجة واحدة بس: يعلّم على البند في الـ Checklist. وButler بيتصرف في الباقي: ينقل الكارت، ويغير المسؤول، ويحط ديدلاين، والمسؤول الجديد بيوصله إشعار.</p>
+
+  <h3>قواعد Butler (البورد ← Automation ← Rules ← Create rule)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>لما…</th><th>اعمل…</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>يتعلّم على "السكريبت اتكتب"</td><td>انقل الكارت لـ "مستني موافقة الدكتور"، وحط ديدلاين بعد يومين، واكتب تعليق: "@عادل ابعت السكريبت للدكتور"</td></tr>
+      <tr><td>2</td><td>يتعلّم على "الدكتور وافق على السكريبت"</td><td>انقل لـ "شغال"، وشيل كل الأعضاء، وضيف @حارس، وحط ديدلاين بعد يومين</td></tr>
+      <tr><td>3</td><td>يتعلّم على "التنفيذ خلص"</td><td>انقل لـ "مراجعة"، وشيل كل الأعضاء، وضيف @عادل، وحط ديدلاين بعد يوم</td></tr>
+      <tr><td>4</td><td>يتعلّم على "المراجعة تمام"</td><td>انقل لـ "مستني موافقة الدكتور"، وحط ديدلاين بعد يومين</td></tr>
+      <tr><td>5</td><td>يتعلّم على "الدكتور وافق على التنفيذ"</td><td>انقل لـ "شغال"، وشيل كل الأعضاء، وضيف @المصمم/@المونتير، وحط ديدلاين بعد يوم ("فوراً")</td></tr>
+      <tr><td>6</td><td>يتعلّم على "التصميم والفيديو خلصوا"</td><td>انقل لـ "جاهز للنشر"، وشيل كل الأعضاء، وضيف @عادل</td></tr>
+      <tr><td>7</td><td>يتعلّم على "اتنشر"</td><td>انقل لـ "اتنشر"، وعلّم الديدلاين إنه خلص</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note warn"><b>التعديلات:</b> لما الدكتور يطلب تعديل، المسؤول بينقل الكارت بإيده لـ "تعديلات" ويكتب التعديل في تعليق ويحط اللي هيعدّل. ده من غير قاعدة عشان نوفّر من الـ 250 تشغيل. وبعد التعديل بيرجعه لـ "مستني موافقة الدكتور".</p>
+  <p class="note">مثال على صيغة القاعدة في Butler: <code>when the item "الدكتور وافق على السكريبت" is checked in a checklist, move the card to list "شغال", remove all members from the card, add member @harees to the card, and set due in 2 days</code></p>
+
+  <h3>التنبيهات</h3>
+  <div class="grid g3">
+    <div class="box"><h4>📱 إشعار Trello (مجاني، تلقائي)</h4>أول ما حد يتضاف على كارت، أو حد يعمله منشن، أو الديدلاين يقرّب، بيوصله إشعار على التطبيق. ده التنبيه الأساسي لكل التيم.</div>
+    <div class="box"><h4>✈️ جروب Telegram (Zapier مجاني)</h4>Zap واحد: <b>Trello: Card moved to list</b> ← <b>Telegram: Send message</b>. بنشغله على 3 قوايم بس: "مستني موافقة الدكتور" و"تعديلات" و"جاهز للنشر"، عشان نفضل جوه الـ 100 مهمة.</div>
+    <div class="box"><h4>🌅 تاسكات الصبح</h4>كل واحد بيفتح Trello ← <b>Home</b> أو فلتر "Cards assigned to me"، وده بيعرضله تاسكاته وديدلايناتها. ومسؤول التشغيل بيبعت ملخص الصبح على الجروب (القسم 8).</div>
+  </div>
+
+  <h3>إضافة تاسك برسالة أو فويس بالعربي (لصاحب الشغل)</h3>
+  <div class="grid g2">
+    <div class="box"><h4>الطريقة 1: إيميل للبورد (مجانية، من غير أي ربط)</h4>
+      كل بورد في Trello ليه إيميل خاص (Menu ← Settings ← Email-to-board). احفظه في الكونتاكتس باسم "تاسكات ميديا دوز".<br>
+      ابعت إيميل: <b>العنوان</b> هو اسم التاسك، و<b>النص</b> هو التفاصيل. والفويس؟ استخدم الإملاء الصوتي في كيبورد الموبايل بالعربي. الكارت بيظهر في "جديد"، ومسؤول التشغيل بيكمله ويوزعه.</div>
+    <div class="box"><h4>الطريقة 2: فويس لـ Claude</h4>
+      سجّل فويس أو اكتب لـ Claude بالبرومبت ده، وهو يطلعلك الكارت جاهز بالقالب، وتبعته لمسؤول التشغيل أو على إيميل البورد:
+      <div class="copywrap" style="margin-top:8px"><button class="copy">نسخ</button><pre>حوّل الكلام ده لتاسك Trello بالقالب:
+العنوان: [د. الاسم] – [الموضوع] – [النوع]
+الوصف: الملفات / الدكتور / الهدف / ميعاد النشر / ملاحظات
+المسؤول المقترح والديدلاين المقترح.
+لو في معلومة ناقصة، اكتب "ناقص: ..." في الآخر.
+الكلام: ...</pre></div></div>
+  </div>
+</section>
+
+<!-- 7. DAILY REPORT -->
+<section id="report">
+  <h2><span class="n">7</span>قالب التقرير اليومي</h2>
+  <p class="sub">بيوصل لصاحب الشغل وعادل كل يوم الساعة 9 مساءً على Telegram. قراءته بتاخد دقيقة واحدة، ومفيش داعي حد يفتح البورد.</p>
+
+  <div class="grid g2">
+    <div>
+      <h3>شكل التقرير</h3>
+      <div class="copywrap"><button class="copy">نسخ</button><pre>📊 تقرير ميديا دوز – [اليوم والتاريخ]
+
+✅ خلص النهارده (3)
+• د. أريج – واقي الشمس – اتنشر
+• ...
+
+🔴 متأخر (2)
+• د. سامي – صحة القلب – عند حارس – متأخر يومين
+• ...
+
+⏳ مستني موافقة الدكتور (2)
+• د. منى – سكر الدم – من 3 أيام ← محتاج تذكير
+• ...
+
+⚠️ ناقص أو منسي (1)
+• كارت من غير مسؤول أو ديدلاين: ...
+• كارت ما اتحركش من 3 أيام: ...
+
+👍 ماشي كويس
+• التصميم خلص كل حاجة في معادها
+• ...
+
+📌 محتاج قرار منك: [لو في، غير كده "لا شيء"]</pre></div>
+    </div>
+    <div>
+      <h3>إزاي التقرير بيتعمل (5 دقايق)</h3>
+      <ol>
+        <li>مسؤول التشغيل بيفتح البورد في Chrome، وClaude in Chrome بيقراه. أو بيضيف <code>.json</code> لآخر لينك البورد وينسخ المحتوى لـ Claude</li>
+        <li>يلصق البرومبت ده</li>
+        <li>يراجع التقرير في 30 ثانية ويبعته على الجروب</li>
+      </ol>
+      <div class="copywrap"><button class="copy">نسخ</button><pre>إنت مسؤول تشغيل مكتب ميديا دوز. اقرا بورد Trello "سكريبتات" واكتب التقرير اليومي بالقالب ده بالظبط، بالعامية المصرية، ومن غير مقدمات:
+✅ خلص النهارده (الكروت اللي اتنقلت لـ "اتنشر" أو اتعلّم على بند فيها النهارده)
+🔴 متأخر (الديدلاين عدّى، واكتب مين المسؤول وبكام يوم)
+⏳ مستني موافقة الدكتور (واكتب من كام يوم، ولو أكتر من يومين اكتب "محتاج تذكير")
+⚠️ ناقص أو منسي (كارت من غير مسؤول أو ديدلاين أو لينك ملفات، أو ما اتحركش من 3 أيام، أو عليه Label "ناقص حاجة")
+👍 ماشي كويس (حاجة أو اتنين إيجابيين حقيقيين)
+📌 محتاج قرار من صاحب الشغل
+كل سطر: الدكتور – الموضوع – الحالة. ماتخترعش أي معلومة مش موجودة في البورد.</pre></div>
+      <p class="note">في مرحلة 3 ممكن نخلي ده أوتوماتيك بمهمة مجدولة في Claude، فالتقرير يتبعت لوحده.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. OPS GUIDE -->
+<section id="ops" class="printme">
+  <h2><span class="n">8</span>دليل مسؤول التشغيل (صفحة واحدة)</h2>
+  <p class="sub">أي حد في المكتب يقدر يستلم الدور ده من الصفحة دي بس. الوقت المطلوب: حوالي 25 دقيقة في اليوم.</p>
+  <div class="btns noprint"><button class="btn s" onclick="printOnly('ops')">🖨️ اطبع الدليل</button></div>
+
+  <div class="grid g2">
+    <div class="box">
+      <h4>🌅 الصبح (10:00، حوالي 15 دقيقة)</h4>
+      <ul class="check">
+        <li>افتح البورد، والكروت اللي عليها 🔴 (متأخرة) ابدأ بيها</li>
+        <li>كلّم صاحب كل كارت متأخر: "محتاج إيه عشان يخلص؟"، واكتب الرد كتعليق</li>
+        <li>"جديد": كمّل أي كارت ناقص (مسؤول، وديدلاين، ولينك ملفات)</li>
+        <li>"مستني موافقة الدكتور" لو بقاله أكتر من يومين: فكّر عادل يتابع مع الدكتور</li>
+        <li>ابعت على جروب Telegram: "صباح الخير 👋 تاسكات النهارده:" وتحتها اسم كل واحد وتاسكاته</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>🌙 آخر اليوم (حوالي 10 دقايق)</h4>
+      <ul class="check">
+        <li>اتأكد إن كل اللي اتعمل النهارده متعلّم عليه في الـ Checklist</li>
+        <li>اعمل التقرير اليومي بالبرومبت (القسم 7) وراجعه</li>
+        <li>ابعته الساعة 9 مساءً لصاحب الشغل وعادل</li>
+      </ul>
+      <h4 style="margin-top:12px">📅 كل خميس</h4>
+      <ul class="check">
+        <li>أرشف كروت "اتنشر" بتاعة الأسبوع (List ← Archive all cards)</li>
+        <li>اكتب في سطرين: كام اتنشر، وأكتر مرحلة بتتأخر</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>📏 قواعد البورد</h4>
+      <ul>
+        <li>كل كارت عليه <b>مسؤول واحد</b> و<b>ديدلاين</b> و<b>لينك ملفات</b></li>
+        <li>أي شغل مش على البورد كأنه مش موجود</li>
+        <li>التعديلات بتتكتب في تعليق على الكارت، مش في الواتساب بس</li>
+        <li>ممنوع تمسح كارت، أرشفه بس</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>🆘 لو في مشكلة</h4>
+      <ul>
+        <li><b>الكارت ما اتنقلش لوحده:</b> اتأكد إن اسم بند الـ Checklist مكتوب صح، أو انقله بإيدك</li>
+        <li><b>الأتمتة وقفت:</b> غالباً خلصت الـ 250 تشغيل الشهرية. انقل الكروت بإيدك وبلّغ صاحب الشغل</li>
+        <li><b>حد جديد في التيم:</b> ابعتله دعوة للـ Workspace (الحد 10 أشخاص) وادّيله صفحة التعليمات</li>
+        <li><b>تسليم الدور لحد تاني:</b> اديله الصفحة دي، وضيفه Admin على البورد، وغيّر @ في الرسايل</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9. TEAM ONE PAGER -->
+<section id="team" class="printme">
+  <h2><span class="n">9</span>تعليمات التيم: صفحة واحدة</h2>
+  <div class="btns noprint"><button class="btn s" onclick="printOnly('team')">🖨️ اطبع للتيم</button></div>
+  <div class="sheet">
+    <h3 style="margin-top:0">إزاي نشتغل على Trello، في 5 خطوات</h3>
+    <ol>
+      <li><b>كل يوم الصبح</b> افتح تطبيق Trello ← Home، هتلاقي تاسكاتك ومعادها.</li>
+      <li><b>ابدأ</b> بالأقرب ديدلاين، ولينك الملفات موجود في أول سطر في وصف الكارت.</li>
+      <li><b>لما تخلص</b> علّم ✔️ على البند بتاعك في الـ Checklist. <u>بس كده.</u> الكارت هيتنقل لوحده للي بعدك ويوصله تنبيه.</li>
+      <li><b>لو في حاجة ناقصة</b> اكتب تعليق على الكارت وحط Label "ناقص حاجة"، واعمل منشن @ للي عنده الحاجة.</li>
+      <li><b>لو مش هتلحق الديدلاين</b> اكتب تعليق قبلها بيوم: السبب والميعاد الجديد.</li>
+    </ol>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="box"><h4>✍️ عادل</h4>يكتب السكريبت، ويبعته للدكتور، ويراجع، ويعلّم على موافقة الدكتور، وينشر.</div>
+      <div class="box"><h4>🎬 حارس</h4>ينفذ السكريبت، ويعلّم على "التنفيذ خلص"، ويحط لينك الملفات.</div>
+      <div class="box"><h4>🎨 التصميم والفيديو</h4>يبدأ فوراً بعد موافقة الدكتور، وبعدين يعلّم على "التصميم والفيديو خلصوا" ويحط اللينك.</div>
+    </div>
+    <p class="note" style="margin-top:14px"><b>القاعدة الذهبية:</b> لو مش على البورد، يبقى ما حصلش. كل حاجة (تعديل، أو ملف، أو موافقة) لازم تبقى على الكارت.</p>
+  </div>
+</section>
+
+<!-- 10. COMPARE -->
+<section id="compare">
+  <h2><span class="n">10</span>المقارنة: السيستم ده، ولا سيستم جاهز، ولا شخص للمتابعة</h2>
+  <p class="sub">سعر عرض رامي ومرتب الشخص مش عندي، فما حطيتش أرقام من عندي. اكتبهم في الحاسبة وهي تحسب.</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>السيستم ده (Trello + Claude)</th><th>سيستم جاهز (عرض رامي)</th><th>تعيين شخص للمتابعة</th></tr></thead>
+    <tbody>
+      <tr><th>التكلفة الشهرية</th><td>0$ في البداية، و5–6$ للفرد لو احتجنا Standard</td><td>حسب العرض (تطوير + صيانة/استضافة)</td><td>مرتب كامل أو جزئي</td></tr>
+      <tr><th>وقت التجهيز</th><td>يوم واحد</td><td>أسابيع (تحليل وتطوير وتجربة)</td><td>تعيين وتدريب (أسبوعين على الأقل)</td></tr>
+      <tr><th>مجهود صاحب الشغل</th><td>دقيقة في اليوم يقرا التقرير، وتاسكات بالإيميل أو الفويس</td><td>قليل بعد التسليم، بس كتير وقت التصميم والتعديل</td><td>قليل، بس محتاج يتابع الشخص نفسه</td></tr>
+      <tr><th>الاعتماد على شخص</th><td>منخفض: الدليل صفحة واحدة، وأي حد يستلم</td><td>معتمد على المطور لأي تعديل</td><td><b>عالي</b>: لو مشي، المعرفة بتمشي معاه</td></tr>
+      <tr><th>المرونة</th><td>عالية: تغيير مرحلة أو قاعدة في دقايق</td><td>أي تغيير محتاج المطور</td><td>عالية</td></tr>
+      <tr><th>المخاطرة</th><td>حدود الخطة المجانية، ولو التيم ما التزمش بالتحديث</td><td>تكلفة البداية، وممكن يطلع مش مناسب للشغل الحقيقي</td><td>تكلفة ثابتة كبيرة، وجودة المتابعة حسب الشخص</td></tr>
+      <tr><th>إمتى يبقى أنسب</th><td><b>دلوقتي:</b> نختبر الطريقة الأول</td><td>بعد ما الطريقة تثبت ونعرف بالظبط محتاجين إيه</td><td>لو الشغل كبر وبقى أكتر من 25 دقيقة متابعة في اليوم</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>حاسبة سريعة (شهرياً)</h3>
+  <div class="grid g3 calc">
+    <div class="box"><label>عدد الأشخاص على Trello</label><input type="number" id="cUsers" value="7" min="1">
+      <label style="margin-top:8px">هل محتاجين Standard؟</label>
+      <select id="cStd" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);font-family:inherit"><option value="0">لا، المجاني كفاية</option><option value="5">أيوه، سنوي (5$)</option><option value="6">أيوه، شهري (6$)</option></select>
+      <label style="margin-top:8px">اشتراك Claude (لو مش موجود)</label><input type="number" id="cClaude" value="0" min="0">
+      <div style="margin-top:10px">السيستم ده: <span class="out" id="oA">0$</span></div></div>
+    <div class="box"><label>تكلفة عرض رامي (مرة واحدة)</label><input type="number" id="cRamiOnce" value="0" min="0">
+      <label style="margin-top:8px">صيانة أو استضافة في الشهر</label><input type="number" id="cRamiMo" value="0" min="0">
+      <div style="margin-top:10px">على مدار سنة، في الشهر: <span class="out" id="oB">0$</span></div></div>
+    <div class="box"><label>مرتب الشخص في الشهر (بالدولار)</label><input type="number" id="cSalary" value="0" min="0">
+      <label style="margin-top:8px">نسبة وقته للمتابعة %</label><input type="number" id="cPct" value="100" min="0" max="100">
+      <div style="margin-top:10px">تكلفة المتابعة: <span class="out" id="oC">0$</span></div></div>
+  </div>
+  <div class="note ok" style="margin-top:16px"><b>توصيتي:</b> نبدأ بالسيستم ده أسبوع على السكريبتات. لو نجح، بيوفر علينا تكلفة الحلين التانيين. ولو قررنا بعدين نشتري سيستم جاهز، هنكون عارفين بالظبط المراحل والقواعد اللي محتاجينها، فالعرض هيبقى أدق وأرخص. ودور "مسؤول التشغيل" (25 دقيقة في اليوم) هو بديل الشخص المتفرغ في المرحلة دي.</div>
+</section>
+
+</main>
+
+<footer>سيستم إدارة مكتب ميديا دوز · النسخة 1 · ديسمبر 2026</footer>
+
+<script>
+// ---------- Questions ----------
+const QS = [
+  {q:"كام شخص بالظبط هيدخل على البورد؟", why:"الخطة المجانية بتسمح بـ 10 أشخاص بس في الـ Workspace.", opts:["أقل من 7","7–10","أكتر من 10"]},
+  {q:"كام سكريبت تقريباً بيتعمل في الشهر؟", why:"الأتمتة المجانية بتكفي حوالي 35 سكريبت في الشهر (250 تشغيل).", opts:["أقل من 20","20–35","أكتر من 35"]},
+  {q:"التواصل مع الدكاترة بيكون فين؟ وهل في دكتور ممكن يدخل Trello بنفسه؟", why:"الخطة إن الدكاترة يفضلوا على الواتساب والمكتب هو اللي يحدّث البورد.", opts:["واتساب، ومحدش هيدخل Trello","في دكاترة ممكن يدخلوا"]},
+  {q:"الملفات (سكريبتات، وتصميمات، وفيديوهات) متخزنة فين؟", why:"عشان لينك الملفات في القالب يبقى موحّد.", opts:["Google Drive","Dropbox","على الأجهزة / واتساب"]},
+  {q:"التنبيهات: Telegram ينفع لكل التيم؟ ولا لازم iMessage؟", why:"iMessage مفيهوش طريقة أوتوماتيك رسمية، وTelegram مجاني وسهل الربط.", opts:["Telegram تمام","لازم iMessage","واتساب لو ينفع"]},
+  {q:"تقصد إيه بـ Instinct بالظبط؟ (اسم الأداة أو لينكها)", why:"مش متأكد أنهي أداة تقصدها، فمش هقدر أأكد إمكانياتها ولا سعرها.", opts:[]},
+  {q:"مين هيستلم دور مسؤول التشغيل في أسبوع التجربة؟", why:"الدور ده بياخد حوالي 25 دقيقة في اليوم. ويفضل ما يبقاش عادل عشان وقته في الصفحات.", opts:[]},
+  {q:"مين بيعمل مرحلة \"مراجعة\" قبل ما الشغل يروح للدكتور؟", why:"افترضت إنه عادل.", opts:["عادل","مسؤول التشغيل","صاحب الشغل"]},
+  {q:"عايز التقرير اليومي يوصلك إمتى؟", why:"افترضت 9 مساءً.", opts:["9 الصبح","5 العصر","9 مساءً"]},
+  {q:"عرض رامي: كام سعره؟ وبيعمل إيه بالظبط؟", why:"عشان المقارنة تبقى بأرقام حقيقية.", opts:[]},
+  {q:"عندك اشتراك Claude مدفوع (Pro أو Max)؟ وClaude in Chrome متسطب؟", why:"عشان نعرف التقرير هيتعمل إزاي.", opts:["Pro / Max","مجاني","مش عارف"]},
+  {q:"التصميم والفيديو: شخص واحد ولا أكتر؟ ومين اسمه على Trello؟", why:"عشان قاعدة الأتمتة رقم 5 تحط المسؤول الصح.", opts:[]}
+];
+const KEY="md-system-answers";
+let ans = JSON.parse(localStorage.getItem(KEY)||"{}"), qi = 0;
+const $=id=>document.getElementById(id);
+function renderQ(){
+  const it=QS[qi];
+  $("qCount").textContent=`سؤال ${qi+1} من ${QS.length}`;
+  const done=Object.values(ans).filter(v=>v&&v.trim()).length;
+  $("qSaved").textContent=`اتجاوب على ${done}`;
+  $("qBar").style.width=((qi+1)/QS.length*100)+"%";
+  $("qText").textContent=it.q; $("qWhy").textContent=it.why;
+  $("qOpts").innerHTML="";
+  it.opts.forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>{$("qAns").value=o;save();};$("qOpts").appendChild(b);});
+  $("qAns").value=ans[qi]||"";
+  $("qPrev").disabled=qi===0;
+  $("qNext").textContent=qi===QS.length-1?"خلصت ✔":"التالي";
+}
+function save(){ans[qi]=$("qAns").value;localStorage.setItem(KEY,JSON.stringify(ans));const done=Object.values(ans).filter(v=>v&&v.trim()).length;$("qSaved").textContent=`اتجاوب على ${done}`;}
+$("qAns").addEventListener("input",save);
+$("qPrev").onclick=()=>{save();if(qi>0){qi--;renderQ();}};
+$("qNext").onclick=()=>{save();if(qi<QS.length-1){qi++;renderQ();}else{$("qSaved").textContent="✔ اتحفظت كل الإجابات، دوس \"انسخ كل الإجابات\"";}};
+$("qCopy").onclick=()=>{save();const t="إجابات أسئلة سيستم ميديا دوز:\n\n"+QS.map((x,i)=>`${i+1}. ${x.q}\n← ${ans[i]&&ans[i].trim()?ans[i]:"(لسه)"}`).join("\n\n");copyText(t,$("qCopy"));};
+renderQ();
+
+// ---------- Copy buttons ----------
+function copyText(t,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent="اتنسخ ✔";setTimeout(()=>btn.textContent=o,1500);};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done);}
+  else{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();}
+}
+document.querySelectorAll(".copy").forEach(b=>b.onclick=()=>copyText(b.parentElement.querySelector("pre").innerText,b));
+
+// ---------- Print one section ----------
+function printOnly(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("printme",s.id===id));
+  document.body.classList.add("print-only");
+  window.print();
+  document.body.classList.remove("print-only");
+}
+
+// ---------- Calculator ----------
+function calc(){
+  const n=v=>parseFloat($(v).value)||0;
+  $("oA").textContent=(n("cUsers")*parseFloat($("cStd").value)+n("cClaude")).toFixed(0)+"$";
+  $("oB").textContent=(n("cRamiOnce")/12+n("cRamiMo")).toFixed(0)+"$";
+  $("oC").textContent=(n("cSalary")*n("cPct")/100).toFixed(0)+"$";
+}
+["cUsers","cStd","cClaude","cRamiOnce","cRamiMo","cSalary","cPct"].forEach(id=>$(id).addEventListener("input",calc));
+calc();
+</script>
+</body>
+</html>
