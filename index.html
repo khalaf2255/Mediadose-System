@@ -147,6 +147,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 0 40px}
     <a href="#ops">8. دليل مسؤول التشغيل</a>
     <a href="#team">9. تعليمات التيم</a>
     <a href="#compare">10. المقارنة</a>
+    <a href="#cloud">11. الربط أونلاين</a>
   </div>
 </nav>
 
@@ -600,6 +601,38 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 0 40px}
       <div style="margin-top:10px">تكلفة المتابعة: <span class="out" id="oC">0$</span></div></div>
   </div>
   <div class="note ok" style="margin-top:16px"><b>توصيتي:</b> نبدأ بالسيستم ده أسبوع على السكريبتات. لو نجح، بيوفر علينا تكلفة الحلين التانيين. ولو قررنا بعدين نشتري سيستم جاهز، هنكون عارفين بالظبط المراحل والقواعد اللي محتاجينها، فالعرض هيبقى أدق وأرخص. ودور "مسؤول التشغيل" (25 دقيقة في اليوم) هو بديل الشخص المتفرغ في المرحلة دي.</div>
+</section>
+
+<!-- 11. CLOUD SETUP -->
+<section id="cloud">
+  <h2><span class="n">11</span>ربط البورد أونلاين مع التيم (Firebase)</h2>
+  <p class="sub">من غير الربط، بيانات <a href="system.html">البورد</a> بتفضل على كل جهاز لوحده. بعد الربط، التيم كله بيشتغل على نفس البورد من أي موبايل أو كمبيوتر، والإشعارات بتوصل لحظياً من غير إعادة تحميل الصفحة. بيتعمل مرة واحدة بس في حوالي 10 دقايق، وأي حد عنده حساب Google يقدر يعمله.</p>
+
+  <ol>
+    <li>افتح <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> بحساب Google بتاع المكتب ← <b>Create a project</b> ← سمّيه مثلاً <code>mediadose-board</code>. تقدر تقفل Google Analytics، مش محتاجينه.</li>
+    <li>من القايمة: <b>Build ← Firestore Database ← Create database</b> ← اختار مكان قريب (مثلاً <code>eur3</code>) ← <b>Start in production mode</b>.</li>
+    <li>في تاب <b>Rules</b> امسح الموجود، والصق القواعد دي، ودوس <b>Publish</b>:
+      <div class="copywrap" style="margin-top:8px"><button class="copy">نسخ</button><pre style="direction:ltr;text-align:left;font-family:Consolas,monospace">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /spaces/{space}/{coll}/{doc} {
+      allow read, write: if space.size() >= 16
+        &amp;&amp; coll in ['people', 'tasks', 'notifs'];
+    }
+  }
+}</pre></div></li>
+    <li>من ⚙️ <b>Project settings ← General ← Your apps</b> دوس على أيقونة الويب <code>&lt;/&gt;</code> ← اكتب أي اسم ← <b>Register app</b> ← انسخ الكود اللي فيه <code>firebaseConfig</code>.</li>
+    <li>افتح <a href="system.html">البورد</a> ← دوس على زرار <b>"⚪ على الجهاز ده بس"</b> فوق ← الصق الكود ← <b>اربط</b>. البيانات اللي على جهازك هتترفع كبداية (امسح التاسكات التجريبية الأول لو مش عايزها).</li>
+    <li>هيظهرلك <b>لينك دعوة</b>. ابعته لكل واحد في التيم: يفتحه مرة واحدة على موبايله ويختار اسمه من "أنا"، وكده خلاص.</li>
+    <li>كل واحد يدوس 🔔 ويفعّل <b>إشعارات المتصفح</b>، عشان التنبيه يظهر حتى لو التاب مش قدامه.</li>
+  </ol>
+
+  <div class="grid g2">
+    <div class="note"><b>التكلفة:</b> خطة Firebase المجانية (Spark)، على حد علمي، فيها حوالي 50 ألف قراءة و20 ألف كتابة في اليوم، وده أكبر بكتير من احتياج مكتب. <span class="badge b-warn">مش متأكد</span> من الأرقام الحالية بالظبط، فراجعها في صفحة أسعار Firebase.</div>
+    <div class="note warn"><b>الأمان:</b> اللي معاه لينك الدعوة يقدر يشوف ويعدّل البورد، فابعته للتيم بس. مفتاح المساحة هو "الباسورد"، وكود firebaseConfig نفسه مش سر (ده تصميم Firebase). لو اللينك وصل لحد غلط، اعمل مفتاح مساحة جديد.</div>
+    <div class="note warn"><b>حدود الإشعارات:</b> الإشعار بيوصل لحظياً طول ما صفحة البورد مفتوحة على الجهاز، حتى لو في تاب في الخلفية. لو الصفحة مقفولة خالص، الإشعار هيستناه أول ما يفتحها. إشعارات الموبايل والصفحة مقفولة محتاجة مرحلة تانية (Telegram أو تطبيق).</div>
+    <div class="note ok"><b>اتجرب إزاي:</b> اتجربت المزامنة بمحاكاة لجهازين: المصوّر خلّص على جهاز، فالمونتير على الجهاز التاني وصله الإشعار والكارت فوراً من غير إعادة تحميل. الربط بمشروع Firebase حقيقي لسه ما اتجربش.</div>
+  </div>
 </section>
 
 </main>

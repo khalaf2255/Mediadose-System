@@ -155,6 +155,7 @@ textarea.in{min-height:70px;resize:vertical}
 
 <div class="top">
   <h1>بورد ميديا دوز</h1>
+  <button class="tbtn" id="cloudBtn" title="الربط أونلاين بين أجهزة التيم" style="font-size:.8rem;font-weight:500">⚪ على الجهاز ده بس</button>
   <span class="sp"></span>
   <label style="font-size:.85rem;opacity:.85">أنا:</label>
   <select id="meSel" title="اختار حسابك"></select>
@@ -231,7 +232,136 @@ function seed(){
 
 let S = load();
 function load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.people) return d; }catch(e){} const s = seed(); localStorage.setItem(KEY, JSON.stringify(s)); return s; }
-function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function save(){ pruneNotifs(); localStorage.setItem(KEY, JSON.stringify(S)); if(CLOUD.on && CLOUD.ready.size === COLLS.length) cloudPush(); }
+// الإشعارات المقروءة اللي عدّى عليها 30 يوم بتتمسح عشان الداتا ما تكبرش
+function pruneNotifs(){ S.notifs = S.notifs.filter(n=>!(n.read && now()-n.t > 30*DAY)).slice(0,400); }
+
+/* =========================================================
+   الربط أونلاين (Firebase Firestore): كل التيم على نفس البيانات،
+   والإشعارات توصل لحظياً من غير إعادة تحميل الصفحة
+   ========================================================= */
+const CLOUD_KEY = "md-cloud";
+const COLLS = ["people","tasks","notifs"];
+const FB_VER = "10.12.2";
+const CLOUD = { on:false, db:null, fs:null, synced:{people:{},tasks:{},notifs:{}}, unsub:[], ready:new Set() };
+
+function cloudCfg(){ try{ return JSON.parse(localStorage.getItem(CLOUD_KEY)); }catch(e){ return null; } }
+function setCloudBadge(state){
+  const b = document.getElementById("cloudBtn");
+  b.textContent = state==="on" ? "🟢 أونلاين مع التيم" : state==="wait" ? "🟡 بيتصل…" : state==="err" ? "🔴 الربط فيه مشكلة" : "⚪ على الجهاز ده بس";
+}
+async function cloudConnect(cfg, mods){
+  setCloudBadge("wait");
+  try{
+    let fs, db;
+    if(mods){ fs = mods.fs; db = mods.db; } // للتجربة بس
+    else{
+      const appM = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`);
+      fs = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`);
+      const app = appM.getApps().length ? appM.getApp() : appM.initializeApp(cfg.firebase);
+      db = fs.getFirestore(app);
+    }
+    CLOUD.fs = fs; CLOUD.db = db; CLOUD.space = cfg.space;
+    CLOUD.unsub.forEach(u=>u()); CLOUD.unsub = []; CLOUD.ready = new Set();
+    // أول مرة: لو المساحة أونلاين فاضية نرفع البيانات اللي على الجهاز
+    const peopleSnap = await fs.getDocs(cref("people"));
+    if(peopleSnap.empty){
+      CLOUD.synced = {people:{},tasks:{},notifs:{}};
+      CLOUD.on = true; await cloudPush();
+    }
+    CLOUD.on = true;
+    COLLS.forEach(c=>{
+      CLOUD.unsub.push(fs.onSnapshot(cref(c), snap=>{
+        const items = snap.docs.map(d=>d.data());
+        CLOUD.synced[c] = Object.fromEntries(items.map(x=>[x.id, JSON.stringify(x)]));
+        if(c==="tasks") items.sort((a,b)=>b.createdAt-a.createdAt);
+        if(c==="notifs") items.sort((a,b)=>b.t-a.t);
+        S[c] = items;
+        if(c==="people" && items.length && !items.find(p=>p.id===ME)) ME = items[0].id;
+        CLOUD.ready.add(c);
+        localStorage.setItem(KEY, JSON.stringify(S));
+        render(); popNew(); setCloudBadge("on");
+      }, err=>{ console.error(err); setCloudBadge("err"); toast("الربط أونلاين وقف: " + err.code); }));
+    });
+  }catch(e){
+    console.error(e); CLOUD.on = false; setCloudBadge("err");
+    toast("ماقدرتش أتصل بـ Firebase. اتأكد من الإعدادات والنت.");
+  }
+}
+function cref(c){ return CLOUD.fs.collection(CLOUD.db, "spaces", CLOUD.space, c); }
+// بنرفع بس اللي اتغير (كل تاسك أو شخص أو إشعار في مستند لوحده)
+async function cloudPush(){
+  const fs = CLOUD.fs; if(!fs) return;
+  const batch = fs.writeBatch(CLOUD.db); let n = 0;
+  COLLS.forEach(c=>{
+    const seen = new Set();
+    S[c].forEach(x=>{
+      seen.add(x.id); const j = JSON.stringify(x);
+      if(CLOUD.synced[c][x.id] !== j){ batch.set(fs.doc(cref(c), x.id), JSON.parse(j)); CLOUD.synced[c][x.id] = j; n++; }
+    });
+    Object.keys(CLOUD.synced[c]).forEach(id=>{ if(!seen.has(id)){ batch.delete(fs.doc(cref(c), id)); delete CLOUD.synced[c][id]; n++; } });
+  });
+  if(n){ try{ await batch.commit(); }catch(e){ console.error(e); setCloudBadge("err"); toast("التغيير ما اتحفظش أونلاين: " + (e.code||"")); } }
+}
+function cloudDisconnect(){
+  CLOUD.unsub.forEach(u=>u()); CLOUD.unsub=[]; CLOUD.on=false;
+  localStorage.removeItem(CLOUD_KEY); setCloudBadge("off");
+}
+// تحويل كود Firebase اللي بيتنسخ من الكونسول لإعدادات
+function parseFirebaseConfig(txt){
+  const keys = ["apiKey","authDomain","projectId","storageBucket","messagingSenderId","appId"];
+  const o = {};
+  keys.forEach(k=>{ const m = txt.match(new RegExp(k+`["']?\\s*:\\s*["']([^"']+)["']`)); if(m) o[k]=m[1]; });
+  return o.apiKey && o.projectId && o.appId ? o : null;
+}
+const b64e = o => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const b64d = s => JSON.parse(decodeURIComponent(escape(atob(s))));
+function inviteLink(cfg){ return location.origin + location.pathname + "#join=" + b64e(cfg); }
+
+function cloudSettings(){
+  const cfg = cloudCfg();
+  if(cfg){
+    const link = inviteLink(cfg);
+    openModal(`<h2>الربط أونلاين<button class="x">✕</button></h2>
+      <div class="note" style="background:var(--ok-soft);border-color:var(--ok)">🟢 البورد ده متربط بمساحة التيم. أي تغيير أو إشعار بيوصل لكل الأجهزة لحظياً.</div>
+      <label class="f">لينك دعوة التيم: ابعته لكل واحد في التيم، يفتحه مرة واحدة ويختار اسمه</label>
+      <div class="cmt"><input class="in" id="invL" value="${esc(link)}" readonly><button class="btn p" id="invC">نسخ</button></div>
+      <div class="note" style="margin-top:12px">⚠️ اللي معاه اللينك ده يقدر يشوف ويعدّل البورد. ابعته لأعضاء التيم بس، وماتنشروش.</div>
+      <div class="acts"><button class="btn s x">قفل</button><button class="btn d" id="disc" style="margin-inline-start:auto">فصل الجهاز ده</button></div>`);
+    document.getElementById("invC").onclick=()=>{ navigator.clipboard.writeText(link).then(()=>toast("اتنسخ اللينك")); };
+    document.getElementById("disc").onclick=()=>{ if(confirm("الجهاز ده هيرجع يشتغل لوحده من غير التيم. تكمل؟")){ cloudDisconnect(); closeModal(); toast("الجهاز اتفصل"); } };
+    return;
+  }
+  const space = "md-" + Array.from(crypto.getRandomValues(new Uint8Array(12)), b=>b.toString(16).padStart(2,"0")).join("");
+  openModal(`<h2>اربط البورد أونلاين مع التيم<button class="x">✕</button></h2>
+    <p style="margin-top:0;color:var(--muted)">دلوقتي البيانات على الجهاز ده بس. بعد الربط، التيم كله هيشتغل على نفس البورد من أي موبايل أو كمبيوتر، والإشعارات هتوصل لحظياً من غير إعادة تحميل.</p>
+    <label class="f">1. الصق كود إعدادات Firebase (firebaseConfig)</label>
+    <textarea class="in" id="fbCfg" style="direction:ltr;text-align:left;min-height:130px" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  authDomain: &quot;...&quot;,&#10;  projectId: &quot;...&quot;,&#10;  ...&#10;};"></textarea>
+    <label class="f">2. مفتاح مساحة التيم (اتعمل أوتوماتيك، ده زي الباسورد)</label>
+    <input class="in" id="fbSpace" value="${space}" style="direction:ltr;text-align:left">
+    <div class="note" style="margin-top:12px">لو عندك <b>لينك دعوة</b> من حد في التيم، افتحه بس، هيربطك لوحده.</div>
+    <div class="acts"><button class="btn p" id="fbGo">اربط</button><button class="btn s x">إلغاء</button></div>`);
+  document.getElementById("fbGo").onclick=async()=>{
+    const fb = parseFirebaseConfig(document.getElementById("fbCfg").value);
+    const sp = document.getElementById("fbSpace").value.trim();
+    if(!fb) return toast("الكود ناقص: لازم يبقى فيه apiKey وprojectId وappId");
+    if(sp.length < 16) return toast("مفتاح المساحة لازم يبقى 16 حرف على الأقل");
+    const c = {firebase:fb, space:sp};
+    localStorage.setItem(CLOUD_KEY, JSON.stringify(c));
+    closeModal(); await cloudConnect(c);
+    if(CLOUD.on){ toast("🟢 اتربط! انسخ لينك الدعوة وابعته للتيم"); cloudSettings(); }
+  };
+}
+// فتح لينك دعوة
+(function handleJoin(){
+  const m = location.hash.match(/^#join=(.+)$/);
+  if(!m) return;
+  try{
+    const c = b64d(m[1]);
+    if(c.firebase && c.space){ localStorage.setItem(CLOUD_KEY, JSON.stringify(c)); sessionStorage.setItem("md-joined","1"); }
+  }catch(e){}
+  history.replaceState(null, "", location.pathname);
+})();
 
 // كل تاب في المتصفح ممكن يبقى شخص مختلف (عشان تجرّب الإشعارات بين الأشخاص)
 let ME = sessionStorage.getItem("md-me") || localStorage.getItem("md-me") || "p_owner";
@@ -615,7 +745,15 @@ window.addEventListener("storage", e=>{ if(e.key===KEY){ S = load(); render(); p
 // تحديث كل دقيقة عشان "متأخر" يبان من غير ريفرش
 setInterval(render, 60000);
 
+document.getElementById("cloudBtn").onclick = cloudSettings;
+
 render(); popNew();
+{
+  const c = cloudCfg();
+  if(c) cloudConnect(c).then(()=>{
+    if(sessionStorage.getItem("md-joined")){ sessionStorage.removeItem("md-joined"); toast("🟢 اتربطت بالتيم. اختار اسمك من \"أنا\" فوق"); }
+  });
+}
 </script>
 </body>
 </html>
